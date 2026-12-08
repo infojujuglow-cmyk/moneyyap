@@ -1,5 +1,14 @@
 project_id = "qqpwdzaaheeczjobffnr"
 
+[auth.oauth_server]
+enabled = true
+authorization_url_path = "/oauth/consent"
+allow_dynamic_registration = true
+
+[auth.hook.custom_access_token]
+enabled = true
+uri = "pg-functions://postgres/private/moneyyap_mcp_access_token_hook"
+
 [functions.parse-transaction]
 verify_jwt = true
 

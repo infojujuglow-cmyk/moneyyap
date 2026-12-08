@@ -5,6 +5,9 @@
   "dependencies": {
     "@expo-google-fonts/geist": "^0.4.2",
     "@expo/vector-icons": "^15.0.2",
+    "@modelcontextprotocol/express": "2.0.2",
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.4.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/datetimepicker": "9.1.0",
     "@supabase/supabase-js": "^2.112.3",
@@ -26,7 +29,8 @@
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
     "react-native-svg": "15.15.4",
-    "react-native-web": "^0.21.2"
+    "react-native-web": "^0.21.2",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/react": "~19.2.2",
@@ -48,7 +52,9 @@
     "test:budgets": "node scripts/test-budgets.mjs",
     "test:integration": "node scripts/test-financial-integration.mjs",
     "test:reconciliation": "node scripts/test-reconciliation.mjs",
-    "test": "npm run test:classification && npm run test:chat && npm run test:reports && npm run test:budgets && npm run test:integration && npm run test:reconciliation",
+    "test:mcp": "node scripts/test-mcp-integration.mjs",
+    "mcp:start": "node mcp/server.mjs",
+    "test": "npm run test:classification && npm run test:chat && npm run test:reports && npm run test:budgets && npm run test:integration && npm run test:reconciliation && npm run test:mcp",
     "doctor": "expo-doctor"
   },
   "private": true

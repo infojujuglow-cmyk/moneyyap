@@ -32,6 +32,8 @@ export default function SettingsScreen() {
         <SettingsRow icon="speedometer-outline" title="Budgets" detail="Monthly category plans and actual spending" onPress={() => router.push('/(tabs)/budgets' as never)} />
         <SettingsRow icon="calendar-outline" title="Scheduled transactions" detail="Upcoming, due, and recurring money movements" onPress={() => router.push('/scheduled' as never)} />
         <SettingsRow icon="git-network-outline" title="Business integrations" detail="Authorize Venture OS for selected Business Spaces" onPress={() => router.push('/integrations' as never)} />
+        <SettingsRow icon="sparkles-outline" title="AI agents" detail="Connected assistants and permissions" onPress={() => router.push('/ai-agents' as never)} />
+        <SettingsRow icon="file-tray-outline" title="Transaction Inbox" detail="Review imported transactions" onPress={() => router.push('/agent-inbox' as never)} />
       </Surface></View>
 
       <View style={styles.section}><SectionHeader title="Preferences" /><Surface style={styles.menu}>

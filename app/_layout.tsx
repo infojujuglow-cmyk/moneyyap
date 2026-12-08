@@ -39,12 +39,24 @@ function AppNavigator() {
     const isAuthRoute = segments[0] === '(auth)';
     const isSetupRoute = segments[0] === '(auth)' && segments[1] === 'household-setup';
     if (!session) {
+      if (Platform.OS === 'web' && String(segments[0]) === 'oauth') {
+        const authorizationId = new URLSearchParams(window.location.search).get('authorization_id');
+        if (authorizationId) window.sessionStorage.setItem('moneyyap_pending_oauth', authorizationId);
+      }
       if (!isAuthRoute) router.replace('/(auth)/welcome');
       return;
     }
     if (!workspaceId) {
       if (!isSetupRoute) router.replace('/(auth)/household-setup');
       return;
+    }
+    if (Platform.OS === 'web' && String(segments[0]) !== 'oauth') {
+      const authorizationId = window.sessionStorage.getItem('moneyyap_pending_oauth');
+      if (authorizationId) {
+        window.sessionStorage.removeItem('moneyyap_pending_oauth');
+        router.replace(`/oauth/consent?authorization_id=${encodeURIComponent(authorizationId)}` as never);
+        return;
+      }
     }
     if (isAuthRoute) router.replace('/(tabs)');
   }, [isLoading, isReady, segments, session, workspaceId]);

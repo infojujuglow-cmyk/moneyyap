@@ -104,7 +104,7 @@ function CategoryReport({ type, transactions, categories, accounts, spaceId, pal
   const matchingTransactionCount = new Set(rows.flatMap((row) => row.transactionIds)).size;
   const largest = rows[0]!;
   const visibleRows = rows.filter((row, index) => showAll || index < 7 || expanded.has(row.id) || selected?.id === row.id);
-  const donutSize = desktop ? 320 : Math.max(180, Math.min(250, viewportWidth - spacing.xl * 2 - spacing.lg * 2));
+  const donutSize = desktop ? 280 : Math.max(180, Math.min(250, viewportWidth - spacing.xl * 2 - spacing.lg * 2));
 
   const renderRows = (items: CategoryReportItem[], depth = 0, parentAmount = total, rootColor?: string): React.ReactNode => items.map((row, index) => {
     const color = depth === 0 ? rootColors.get(row.id) ?? row.color : blendHex(rootColor ?? row.color, index % 2 ? '#FFFFFF' : '#111827', Math.min(0.16 + depth * 0.08 + index * 0.04, 0.46));
@@ -125,18 +125,13 @@ function CategoryReport({ type, transactions, categories, accounts, spaceId, pal
 
   if (!rows.length) return <ReportCard palette={palette}><ReportEmpty icon="pie-chart-outline" title={`No ${type} activity`} body={`No ${type} transactions match the current filters.`} palette={palette} /></ReportCard>;
   return <View style={styles.reportStack}>
-    <View style={styles.categorySummaryRow}>
-      <View style={[styles.categorySummaryCard, { backgroundColor: palette.card, borderColor: palette.border }]}><View style={[styles.summaryIcon, { backgroundColor: type === 'income' ? colors.incomeWash : colors.expenseWash }]}><Ionicons name={type === 'income' ? 'arrow-down-outline' : 'arrow-up-outline'} size={17} color={type === 'income' ? colors.income : colors.expense} /></View><View style={styles.summaryCopy}><AppText variant="eyebrow" style={{ color: palette.muted }}>TOTAL {type.toUpperCase()}</AppText><AppText variant="h3" numberOfLines={1} adjustsFontSizeToFit style={{ color: type === 'income' ? colors.income : colors.expense }}>{formatPeso(total)}</AppText></View></View>
-      <View style={[styles.categorySummaryCard, { backgroundColor: palette.card, borderColor: palette.border }]}><View style={[styles.summaryIcon, { backgroundColor: `${rootColors.get(largest.id) ?? largest.color}1F` }]}><Ionicons name="trophy-outline" size={17} color={rootColors.get(largest.id) ?? largest.color} /></View><View style={styles.summaryCopy}><AppText variant="eyebrow" style={{ color: palette.muted }}>LARGEST CATEGORY</AppText><AppText variant="bodyMedium" numberOfLines={1} style={{ color: palette.text }}>{largest.name}</AppText><AppText variant="caption" style={{ color: palette.muted }}>{formatReportPercentage(largest.amount, total)} of total</AppText></View></View>
-      <View style={[styles.categorySummaryCard, { backgroundColor: palette.card, borderColor: palette.border }]}><View style={[styles.summaryIcon, { backgroundColor: palette.elevated }]}><Ionicons name="receipt-outline" size={17} color={colors.blue} /></View><View style={styles.summaryCopy}><AppText variant="eyebrow" style={{ color: palette.muted }}>TRANSACTIONS</AppText><AppText variant="h3" style={{ color: palette.text }}>{matchingTransactionCount}</AppText></View></View>
-    </View>
+    <View style={styles.categoryContext}><AppText variant="caption" style={{ color: palette.muted }}>{matchingTransactionCount} transactions across {rows.length} categories</AppText><AppText variant="caption" style={{ color: palette.muted }}>Largest · <AppText variant="caption" style={{ color: palette.text }}>{largest.name} ({formatReportPercentage(largest.amount, total)})</AppText></AppText></View>
     <ReportCard palette={palette} style={styles.categoryReportCard}>
       <View style={[styles.categoryColumns, !desktop && styles.categoryColumnsMobile]}>
         <View style={[styles.categoryChartColumn, desktop ? styles.categoryChartColumnDesktop : styles.categoryChartColumnMobile]}>
           <View style={styles.categoryChartHeading}>{chartParent ? <Pressable onPress={() => { setChartParent(null); setSelected(null); }} style={styles.backAction}><Ionicons name="arrow-back" size={16} color={colors.mintDeep} /><AppText variant="caption" style={{ color: colors.mintDeep }}>Back to all categories</AppText></Pressable> : <AppText variant="h3" style={{ color: palette.text }}>Category share</AppText>}<AppText variant="caption" numberOfLines={1} style={{ color: palette.muted }}>{chartParent?.name ?? `${rows.length} categories`}</AppText></View>
-          <View style={[styles.donutArea, { width: desktop ? 340 : donutSize, minHeight: desktop ? 340 : donutSize }]}><DonutChart size={donutSize} segments={chartRows.map((row, index) => ({ amount: row.amount, color: chartColors[index] ?? row.color, label: row.name }))} selectedIndex={selectedIndex !== null && selectedIndex >= 0 ? selectedIndex : null} onSegmentPress={(index) => { const row = chartRows[index]; if (row) choose(row, chartColors[index] ?? row.color); }} /><View pointerEvents="none" style={styles.donutCenter}><AppText variant="eyebrow" numberOfLines={1} style={{ color: palette.muted }}>{chartParent ? chartParent.name.toUpperCase() : `TOTAL ${type.toUpperCase()}`}</AppText><AppText variant="h2" numberOfLines={1} adjustsFontSizeToFit style={{ color: type === 'income' ? colors.income : colors.expense }}>{formatCompactPeso(chartTotal)}</AppText></View></View>
+          <View style={[styles.donutArea, { width: desktop ? 300 : donutSize, minHeight: desktop ? 300 : donutSize }]}><DonutChart size={donutSize} segments={chartRows.map((row, index) => ({ amount: row.amount, color: chartColors[index] ?? row.color, label: row.name }))} selectedIndex={selectedIndex !== null && selectedIndex >= 0 ? selectedIndex : null} onSegmentPress={(index) => { const row = chartRows[index]; if (row) choose(row, chartColors[index] ?? row.color); }} /><View pointerEvents="none" style={styles.donutCenter}><AppText variant="eyebrow" numberOfLines={1} style={{ color: palette.muted }}>{chartParent ? chartParent.name.toUpperCase() : `TOTAL ${type.toUpperCase()}`}</AppText><AppText variant="h2" numberOfLines={1} adjustsFontSizeToFit style={{ color: type === 'income' ? colors.income : colors.expense }}>{formatCompactPeso(chartTotal)}</AppText></View></View>
           {selected && <View style={[styles.chartSelection, { backgroundColor: palette.elevated, borderColor: `${selectedColor}55` }]}><View style={[styles.colorDot, { backgroundColor: selectedColor }]} /><View style={styles.breakdownName}><AppText variant="bodyMedium" numberOfLines={1} style={{ color: palette.text }}>{selected.name}</AppText><AppText variant="caption" style={{ color: palette.muted }}>{formatPeso(selected.amount)} · {formatReportPercentage(selected.amount, chartTotal)}</AppText></View>{selected.hasChildren && <Pressable onPress={() => { setChartParent(selected); setExpanded((current) => new Set(current).add(selected.id)); setSelected(null); }} style={styles.chartDrillButton}><AppText variant="caption" style={{ color: colors.mintDeep }}>View subcategories</AppText><Ionicons name="arrow-forward" size={14} color={colors.mintDeep} /></Pressable>}</View>}
-          <View style={styles.compactLegend}>{chartRows.slice(0, 5).map((row, index) => <Pressable key={row.id} onPress={() => choose(row, chartColors[index] ?? row.color)} style={styles.legendItem}><View style={[styles.colorDot, { backgroundColor: chartColors[index] ?? row.color }]} /><AppText variant="caption" numberOfLines={1} style={[styles.legendLabel, { color: palette.muted }]}>{row.name}</AppText><AppText variant="caption" style={{ color: palette.text }}>{formatReportPercentage(row.amount, chartTotal)}</AppText></Pressable>)}</View>
         </View>
         <View style={styles.categoryBreakdownColumn}><View style={styles.breakdownHeading}><View><AppText variant="h3" style={{ color: palette.text }}>Category breakdown</AppText><AppText variant="caption" style={{ color: palette.muted }}>Tap a row for its transactions</AppText></View></View>{renderRows(visibleRows)}{rows.length > 7 && <Pressable onPress={() => setShowAll((current) => !current)} style={[styles.showCategoriesButton, { borderColor: palette.border, backgroundColor: palette.elevated }]}><AppText variant="bodyMedium" style={{ color: colors.mintDeep }}>{showAll ? 'Show Less' : `Show All Categories (${rows.length})`}</AppText><Ionicons name={showAll ? 'chevron-up' : 'chevron-down'} size={17} color={colors.mintDeep} /></Pressable>}</View>
       </View>
@@ -187,6 +182,7 @@ export default function ReportsScreen() {
   const [accountId, setAccountId] = useState<string | null>(null);
   const [reportPickerOpen, setReportPickerOpen] = useState(false);
   const [payeeSelection, setPayeeSelection] = useState<string | null>(null);
+  const [overviewChartWidth, setOverviewChartWidth] = useState(0);
 
   const range = useMemo(() => resolveAnalyticsDateRange(rangeKey, new Date(), customRange ?? undefined), [customRange, rangeKey]);
   const spaceTransactions = useMemo(() => transactionsInSpace(transactions, selectedSpaceId), [selectedSpaceId, transactions]);
@@ -223,7 +219,19 @@ export default function ReportsScreen() {
     const anchor = documentRef.createElement('a'); anchor.href = url; anchor.download = `moneyyap-${report}-${range.rangeLabel.replaceAll(' ', '-').toLowerCase()}.csv`; anchor.click(); URL.revokeObjectURL(url);
   };
 
-  const commonHeader = <View style={styles.reportHeader}><View><AppText variant="eyebrow" style={{ color: palette.muted }}>{range.rangeLabel}</AppText><AppText variant="h2" style={{ color: palette.text }}>{reportLabel(report)}</AppText></View>{Platform.OS === 'web' && <Button label="Export CSV" icon="download-outline" variant="secondary" disabled={!periodTransactions.length} onPress={exportCsv} style={styles.exportButton} />}</View>;
+  const commonHeader = <View style={styles.reportHeader}><View style={styles.headerCopy}><AppText variant="eyebrow" style={{ color: colors.mintDeep }}>{range.rangeLabel.toUpperCase()}</AppText><AppText variant="h2" style={{ color: palette.text }}>{reportLabel(report)}</AppText></View>{Platform.OS === 'web' && <Button label="Export CSV" icon="download-outline" variant="secondary" disabled={!periodTransactions.length} onPress={exportCsv} style={styles.exportButton} />}</View>;
+
+  const overview = <View style={styles.reportStack}>
+    {commonHeader}
+    <View style={[styles.overviewHero, { backgroundColor: dark ? '#202B31' : '#17262D' }]}>
+      <View style={styles.overviewHeroTop}><View style={styles.overviewHeroCopy}><AppText variant="eyebrow" style={styles.heroEyebrow}>NET CASH FLOW</AppText><AppText variant="display" numberOfLines={1} adjustsFontSizeToFit style={{ color: totals.netCashFlow >= 0 ? colors.income : colors.expense }}>{totals.netCashFlow >= 0 ? '+' : '−'}{formatPeso(Math.abs(totals.netCashFlow))}</AppText><AppText style={styles.heroCaption}>Money received minus money spent · {range.rangeLabel}</AppText></View><View style={styles.heroGlyph}><Ionicons name="pulse-outline" size={27} color="#90F1C9" /></View></View>
+      <View style={styles.overviewHeroStats}><View style={styles.heroStat}><View style={[styles.heroStatDot, { backgroundColor: colors.income }]} /><View><AppText variant="caption" style={styles.heroStatLabel}>INCOME</AppText><AppText variant="h3" style={styles.heroStatAmount}>{formatPeso(totals.income)}</AppText></View></View><View style={styles.heroStatDivider} /><View style={styles.heroStat}><View style={[styles.heroStatDot, { backgroundColor: colors.expense }]} /><View><AppText variant="caption" style={styles.heroStatLabel}>EXPENSES</AppText><AppText variant="h3" style={styles.heroStatAmount}>{formatPeso(totals.spending)}</AppText></View></View></View>
+    </View>
+    <View style={[styles.overviewPanels, !desktop && styles.overviewPanelsMobile]}>
+      <ReportCard palette={palette} style={[styles.overviewChartCard, !desktop && styles.overviewPanelMobile]}><View style={styles.cardHeading}><View><AppText variant="eyebrow" style={{ color: palette.muted }}>MONEY IN AND OUT</AppText><AppText variant="h3" style={{ color: palette.text }}>Cash flow over time</AppText></View><View style={styles.legendInline}><View style={[styles.colorDot, { backgroundColor: colors.income }]} /><AppText variant="caption" style={{ color: palette.muted }}>In</AppText><View style={[styles.colorDot, { backgroundColor: colors.expense }]} /><AppText variant="caption" style={{ color: palette.muted }}>Out</AppText></View></View><View onLayout={(event) => setOverviewChartWidth(Math.floor(event.nativeEvent.layout.width))} style={styles.overviewChartBody}>{totals.income || totals.spending ? overviewChartWidth > 0 && <CashFlowChart data={series} width={overviewChartWidth} height={240} /> : <ReportEmpty icon="pulse-outline" title="No cash flow yet" body="Transactions in this period will appear here." palette={palette} />}</View></ReportCard>
+      <ReportCard palette={palette} style={[styles.overviewAccountsCard, !desktop && styles.overviewPanelMobile]}><View style={styles.cardHeading}><View><AppText variant="eyebrow" style={{ color: palette.muted }}>AT A GLANCE</AppText><AppText variant="h3" style={{ color: palette.text }}>Account snapshot</AppText></View><Pressable accessibilityRole="button" onPress={() => selectReport('balances')} style={styles.viewAllAction}><AppText variant="caption" style={{ color: colors.mintDeep }}>View all</AppText><Ionicons name="arrow-forward" size={15} color={colors.mintDeep} /></Pressable></View>{balanceRows.length ? <AccountRows accounts={balanceRows.slice(0, 4)} palette={palette} onSelect={(account) => router.push(`/account/${account.id}`)} /> : <ReportEmpty icon="wallet-outline" title="No accounts" body="Add an account to see balances here." palette={palette} />}<View style={[styles.netWorthFooter, { borderTopColor: palette.border }]}><AppText variant="caption" style={{ color: palette.muted }}>NET WORTH</AppText><AppText variant="bodyMedium" style={{ color: palette.text }}>{formatPeso(netWorth)}</AppText></View></ReportCard>
+    </View>
+  </View>;
 
   const renderReport = () => {
     if (isLoading) return <ReportCard palette={palette}><View style={styles.loading}><ActivityIndicator color={colors.mintDark} /><AppText style={{ color: palette.muted }}>Loading your reports…</AppText></View></ReportCard>;
@@ -236,7 +244,7 @@ export default function ReportsScreen() {
     if (report === 'compare_months' || report === 'compare_years' || report === 'this_year') return <View style={styles.reportStack}><View style={styles.reportHeader}><AppText variant="h2" style={{ color: palette.text }}>{reportLabel(report)}</AppText></View><ReportComparisons key={report} mode={report} transactions={accountTransactions} categories={categories.filter((category) => !selectedSpaceId || category.spaceId === selectedSpaceId)} palette={palette} desktop={desktop} /></View>;
     if (report === 'expenses' || report === 'income') return <View style={styles.reportStack}>{commonHeader}<CategoryReport type={report === 'income' ? 'income' : 'expense'} transactions={periodTransactions} categories={categories} accounts={accounts} spaceId={selectedSpaceId} palette={palette} desktop={desktop} viewportWidth={width} /></View>;
     if (report === 'expenses_by_space' || report === 'income_by_space') return <View style={styles.reportStack}>{commonHeader}<SpaceReport key={report} type={report === 'income_by_space' ? 'income' : 'expense'} transactions={periodTransactions} spaces={spaces} palette={palette} /></View>;
-    if (report === 'overview') return <View style={styles.reportStack}>{commonHeader}<View style={styles.metrics}><MetricCard label="INCOME" amount={totals.income} tone="income" icon="arrow-down" palette={palette} /><MetricCard label="EXPENSES" amount={totals.spending} tone="expense" icon="arrow-up" palette={palette} /><MetricCard label="NET CASH FLOW" amount={totals.netCashFlow} tone={totals.netCashFlow >= 0 ? 'income' : 'expense'} icon="swap-vertical" palette={palette} /><MetricCard label="NET WORTH" amount={netWorth} tone="neutral" icon="diamond-outline" palette={palette} /></View><ReportCard palette={palette}><View style={styles.cardHeading}><View><AppText variant="eyebrow" style={{ color: palette.muted }}>MONEY IN VS MONEY OUT</AppText><AppText variant="h3" style={{ color: palette.text }}>Cash flow</AppText></View><View style={styles.legendInline}><View style={[styles.colorDot, { backgroundColor: colors.income }]} /><AppText variant="caption" style={{ color: palette.muted }}>Income</AppText><View style={[styles.colorDot, { backgroundColor: colors.expense }]} /><AppText variant="caption" style={{ color: palette.muted }}>Expenses</AppText></View></View>{totals.income || totals.spending ? <CashFlowChart data={series} width={chartWidth} height={220} /> : <ReportEmpty icon="pulse-outline" title="No cash flow yet" body="Transactions in this period will appear here." palette={palette} />}</ReportCard><ReportCard palette={palette}><View style={styles.cardHeading}><View><AppText variant="eyebrow" style={{ color: palette.muted }}>AS OF {range.rangeLabel.toUpperCase()}</AppText><AppText variant="h3" style={{ color: palette.text }}>Account snapshot</AppText></View><Pressable onPress={() => selectReport('balances')}><AppText variant="bodyMedium" style={{ color: colors.mintDeep }}>View all</AppText></Pressable></View>{balanceRows.length ? <AccountRows accounts={balanceRows.slice(0, 5)} palette={palette} onSelect={(account) => router.push(`/account/${account.id}`)} /> : <ReportEmpty icon="wallet-outline" title="No accounts" body="Add an account to see balances here." palette={palette} />}</ReportCard></View>;
+    if (report === 'overview') return overview;
     if (report === 'cash_flow') return <View style={styles.reportStack}>{commonHeader}<View style={styles.metricsThree}><MetricCard label="INCOME" amount={totals.income} tone="income" icon="arrow-down" palette={palette} /><MetricCard label="EXPENSES" amount={totals.spending} tone="expense" icon="arrow-up" palette={palette} /><MetricCard label="NET" amount={totals.netCashFlow} tone={totals.netCashFlow >= 0 ? 'income' : 'expense'} icon="swap-vertical" palette={palette} /></View><ReportCard palette={palette}><View style={styles.legendInline}><View style={[styles.colorDot, { backgroundColor: colors.income }]} /><AppText variant="caption" style={{ color: palette.muted }}>Income</AppText><View style={[styles.colorDot, { backgroundColor: colors.expense }]} /><AppText variant="caption" style={{ color: palette.muted }}>Expenses</AppText></View>{totals.income || totals.spending ? <CashFlowChart data={series} width={chartWidth} height={270} /> : <ReportEmpty icon="pulse-outline" title="No cash flow data" body="Try another date range or add a transaction." palette={palette} />}</ReportCard></View>;
     if (report === 'balances') return <View style={styles.reportStack}>{commonHeader}<ReportCard palette={palette}><View style={styles.cardHeading}><View><AppText variant="eyebrow" style={{ color: palette.muted }}>BALANCE AT END OF PERIOD</AppText><AppText variant="h3" style={{ color: palette.text }}>{formatPeso(balanceRows.reduce((sum, account) => sum + account.balanceAsOf, 0))}</AppText></View></View>{balanceRows.length ? <AccountRows accounts={balanceRows} palette={palette} onSelect={(account) => router.push(`/account/${account.id}`)} /> : <ReportEmpty icon="wallet-outline" title="No account balances" body="No accounts match the current Space." palette={palette} />}</ReportCard></View>;
     if (report === 'trends') return <View style={styles.reportStack}>{commonHeader}<ReportCard palette={palette}><View style={styles.cardHeading}><View><AppText variant="eyebrow" style={{ color: palette.muted }}>HISTORICAL SPENDING</AppText><AppText variant="h2" style={{ color: totals.spending ? colors.expense : colors.neutralAmount }}>{formatPeso(totals.spending)}</AppText></View>{totals.spendingChange !== null && <View style={[styles.changePill, { backgroundColor: totals.spendingChange <= 0 ? colors.incomeWash : colors.expenseWash }]}><Ionicons name={totals.spendingChange <= 0 ? 'trending-down' : 'trending-up'} size={16} color={totals.spendingChange <= 0 ? colors.income : colors.expense} /><AppText variant="caption" style={{ color: totals.spendingChange <= 0 ? colors.income : colors.expense }}>{Math.abs(totals.spendingChange).toFixed(0)}% {range.comparisonLabel}</AppText></View>}</View>{totals.spending ? <SpendLineChart data={series} width={chartWidth} height={270} /> : <ReportEmpty icon="analytics-outline" title="No spending trend" body="There are no expenses in this period." palette={palette} />}</ReportCard></View>;
@@ -256,14 +264,35 @@ export default function ReportsScreen() {
 
 const styles = StyleSheet.create({
   wideContent: { maxWidth: 1440, minHeight: '100%' },
-  filterBar: { gap: spacing.md },
+  filterBar: { gap: spacing.md, paddingBottom: spacing.sm },
   filterActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   navLabel: { flex: 1 },
   reportMain: { flex: 1, minWidth: 0 },
-  reportStack: { gap: spacing.xl },
-  reportHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+  reportStack: { gap: spacing.lg },
+  reportHeader: { minHeight: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+  headerCopy: { gap: 3, flex: 1, minWidth: 0 },
+  overviewHero: { borderRadius: radii.xl, padding: spacing.xxl, gap: spacing.xl, overflow: 'hidden' },
+  overviewHeroTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.md },
+  overviewHeroCopy: { flex: 1, minWidth: 0, gap: spacing.sm },
+  heroEyebrow: { color: '#A9BCC1', letterSpacing: 1.5 },
+  heroCaption: { color: '#B8C9C9' },
+  heroGlyph: { width: 52, height: 52, borderRadius: 18, backgroundColor: '#FFFFFF14', alignItems: 'center', justifyContent: 'center' },
+  overviewHeroStats: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.xl, borderTopWidth: 1, borderTopColor: '#FFFFFF25', paddingTop: spacing.lg },
+  heroStat: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minWidth: 125 },
+  heroStatDot: { width: 8, height: 8, borderRadius: 4 },
+  heroStatLabel: { color: '#A9BCC1' },
+  heroStatAmount: { color: '#FFFFFF' },
+  heroStatDivider: { width: 1, height: 34, backgroundColor: '#FFFFFF25' },
+  overviewPanels: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.lg },
+  overviewPanelsMobile: { flexDirection: 'column' },
+  overviewChartCard: { flex: 1.5, minWidth: 0 },
+  overviewAccountsCard: { flex: 1, minWidth: 0 },
+  overviewPanelMobile: { flex: 0, width: '100%' },
+  overviewChartBody: { width: '100%', minHeight: 255, justifyContent: 'center' },
+  viewAllAction: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 28 },
+  netWorthFooter: { marginTop: spacing.sm, paddingTop: spacing.lg, borderTopWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   exportButton: { minHeight: 42 },
-  card: { borderWidth: 1, borderRadius: radii.lg, padding: spacing.xl, overflow: 'hidden' },
+  card: { borderWidth: 1, borderRadius: radii.xl, padding: spacing.xl, overflow: 'hidden' },
   cardHeading: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.md, marginBottom: spacing.lg },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   metricsThree: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
@@ -274,11 +303,12 @@ const styles = StyleSheet.create({
   categorySummaryCard: { flex: 1, flexBasis: 190, minWidth: 170, minHeight: 82, borderWidth: 1, borderRadius: radii.lg, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   summaryIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   summaryCopy: { flex: 1, minWidth: 0, gap: 2 },
-  categoryReportCard: { padding: spacing.lg },
+  categoryContext: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: spacing.sm },
+  categoryReportCard: { padding: spacing.xl },
   categoryColumns: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xxl },
   categoryColumnsMobile: { flexDirection: 'column', gap: spacing.xl },
   categoryChartColumn: { minWidth: 0, alignItems: 'center', gap: spacing.md },
-  categoryChartColumnDesktop: { width: 340, flexBasis: 340, flexShrink: 0, position: 'sticky', top: spacing.lg, alignSelf: 'flex-start' } as never,
+  categoryChartColumnDesktop: { width: 300, flexBasis: 300, flexShrink: 0, position: 'sticky', top: spacing.lg, alignSelf: 'flex-start' } as never,
   categoryChartColumnMobile: { width: '100%', flexBasis: 'auto' },
   categoryChartHeading: { width: '100%', minHeight: 42, justifyContent: 'center', gap: 2 },
   backAction: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 24 },
@@ -290,7 +320,7 @@ const styles = StyleSheet.create({
   categoryBreakdownColumn: { flex: 1, width: '100%', minWidth: 0, gap: 3 },
   breakdownHeading: { minHeight: 48, justifyContent: 'center', marginBottom: spacing.xs },
   categoryRow: { minHeight: 54, borderRadius: radii.md, paddingHorizontal: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  categoryColorMark: { width: 6, height: 32, borderRadius: 3 },
+  categoryColorMark: { width: 10, height: 10, borderRadius: 5 },
   categoryRowBody: { flex: 1, minWidth: 0, gap: 7 },
   categoryRowTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   categoryName: { flex: 1, minWidth: 0 },
