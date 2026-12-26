@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '@/lib/supabase';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import type { Account, Category, Counterparty, Space, Tag, Transaction, TransactionReconciliation, WorkspaceMember, WorkspaceSummary } from '@/types/finance';
 
 export interface FinanceSnapshot {
@@ -109,13 +110,13 @@ export const loadFinanceSnapshot = async (knownWorkspaceId: string): Promise<Fin
   if (!workspaceId) return null;
   const [accountResult, categoryResult, transactionResult, counterpartyResult, memberResult, spaceResult, tagResult, reconciliationResult] = await Promise.all([
     supabase.from('account_balances').select('*').eq('workspace_id', workspaceId),
-    supabase.from('categories').select('*').eq('workspace_id', workspaceId).order('sort_order'),
-    supabase.from('transactions').select('*,transaction_tags(tag_id),created_by_profile:profiles!transactions_created_by_fkey(full_name)').eq('workspace_id', workspaceId).order('transaction_date', { ascending: false }),
+    fetchAllRows((from, to) => supabase!.from('categories').select('*').eq('workspace_id', workspaceId).order('sort_order').order('id').range(from, to)),
+    fetchAllRows((from, to) => supabase!.from('transactions').select('*,transaction_tags(tag_id),created_by_profile:profiles!transactions_created_by_fkey(full_name)').eq('workspace_id', workspaceId).order('transaction_date', { ascending: false }).order('id').range(from, to)),
     supabase.from('counterparties').select('id,display_name,type,default_category_id,default_classification').eq('workspace_id', workspaceId).order('display_name'),
     supabase.from('workspace_members').select('user_id,role,profiles(full_name)').eq('workspace_id', workspaceId),
     supabase.from('spaces').select('*').eq('workspace_id', workspaceId).order('sort_order'),
     supabase.from('tags').select('*').eq('workspace_id', workspaceId).order('name'),
-    supabase.from('transaction_reconciliations').select('transaction_id,account_id,reconciled_at,reconciled_by').eq('workspace_id', workspaceId),
+    fetchAllRows((from, to) => supabase!.from('transaction_reconciliations').select('transaction_id,account_id,reconciled_at,reconciled_by').eq('workspace_id', workspaceId).order('transaction_id').order('account_id').range(from, to)),
   ]);
   for (const result of [accountResult, categoryResult, transactionResult, counterpartyResult, memberResult, spaceResult, tagResult]) if (result.error) throw result.error;
   if (reconciliationResult.error && !['42P01', 'PGRST205'].includes(reconciliationResult.error.code ?? '')) throw reconciliationResult.error;

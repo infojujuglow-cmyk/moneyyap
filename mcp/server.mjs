@@ -38,7 +38,9 @@ const verifier = {
     const { data: connections, error: connectionError } = await api.from('agent_connections')
       .select('id').eq('oauth_client_id', jwt.client_id).eq('status', 'active').limit(1);
     if (connectionError || !connections?.length) throw new OAuthError(OAuthErrorCode.InvalidToken, 'Connection revoked or unavailable');
-    return { token, clientId: jwt.client_id, scopes: ['mcp'], expiresAt: jwt.exp };
+    // Supabase OAuth does not support custom application scope strings. MoneyYap
+    // enforces context/write permissions through agent_connections and RLS.
+    return { token, clientId: jwt.client_id, scopes: [], expiresAt: jwt.exp };
   },
 };
 
@@ -177,9 +179,9 @@ function createServer({ authInfo }) {
 }
 
 const handler = createMcpHandler(createServer, { legacy: 'stateless', maxRequestBodySize: 262144 });
-const app = createMcpExpressApp({ host: '0.0.0.0', allowedHosts: [new URL(publicUrl).host, 'localhost', '127.0.0.1'] });
+const app = createMcpExpressApp({ host: '0.0.0.0', allowedHosts: [new URL(publicUrl).host, 'localhost', '127.0.0.1', 'healthcheck.railway.app'] });
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
-const discovery = { resource: resource.toString(), authorization_servers: [authServer], scopes_supported: ['mcp'], resource_name: 'MoneyYap' };
+const discovery = { resource: resource.toString(), authorization_servers: [authServer], resource_name: 'MoneyYap' };
 app.get('/.well-known/oauth-protected-resource', (_req, res) => res.json(discovery));
 app.get('/.well-known/oauth-protected-resource/mcp', (_req, res) => res.json(discovery));
 app.get('/.well-known/oauth-authorization-server', (_req, res) => res.redirect(307, new URL('/.well-known/oauth-authorization-server/auth/v1', supabaseUrl).toString()));
@@ -192,5 +194,8 @@ app.all('/mcp', requireBearerAuth({ verifier, resourceMetadataUrl: metadataUrl }
   next();
 }, (req, res) => void toNodeHandler(handler, { maxRequestBodySize: 262144 })(req, res));
 export { app, handler, importSchema };
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)
-  app.listen(Number(process.env.PORT || 3001), '0.0.0.0', () => console.log('MoneyYap MCP ready'));
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const port = Number(process.env.PORT || 3001);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT must be a valid TCP port');
+  app.listen(port, '0.0.0.0', () => console.log(`MoneyYap MCP ready on port ${port}`));
+}

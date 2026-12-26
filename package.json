@@ -53,6 +53,7 @@
     "test:integration": "node scripts/test-financial-integration.mjs",
     "test:reconciliation": "node scripts/test-reconciliation.mjs",
     "test:mcp": "node scripts/test-mcp-integration.mjs",
+    "test:mcp:http": "node scripts/test-mcp-http.mjs",
     "mcp:start": "node mcp/server.mjs",
     "test": "npm run test:classification && npm run test:chat && npm run test:reports && npm run test:budgets && npm run test:integration && npm run test:reconciliation && npm run test:mcp",
     "doctor": "expo-doctor"
