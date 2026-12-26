@@ -1,4 +1,20 @@
-import type { Category, Transaction, TransactionType } from '@/types/finance';
+import type { Category, Space, Transaction, TransactionType } from '@/types/finance';
+
+export function transactionCategoryOptions(categories: Category[], spaces: Pick<Space, 'id' | 'name'>[]): { value: string; label: string; group: string }[] {
+  const byId = new Map(categories.map((category) => [category.id, category]));
+  return categories.map((category) => {
+    const path: string[] = [];
+    const seen = new Set<string>();
+    let current: Category | undefined = category;
+    while (current && !seen.has(current.id)) {
+      seen.add(current.id);
+      path.unshift(current.name);
+      current = current.parentId ? byId.get(current.parentId) : undefined;
+    }
+    const spaceName = spaces.find((space) => space.id === category.spaceId)?.name ?? 'Shared';
+    return { value: category.id, label: `${path.join(' / ')}${category.isArchived ? ' (archived)' : ''}`, group: `${spaceName} · ${category.type === 'income' ? 'Income' : 'Expense'}` };
+  }).sort((left, right) => left.group.localeCompare(right.group) || left.label.localeCompare(right.label));
+}
 
 export function transactionFilterCategories(categories: Category[], spaceId: string | null, type: TransactionType | null): Category[] {
   const categoryType = type === 'income' ? 'income' : type === 'expense' || type === 'refund' ? 'expense' : null;
